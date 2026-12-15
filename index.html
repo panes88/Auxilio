@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#050505">
+    <meta charset="UTF-8">
+    <title>THZFFX PANEL</title>
+    <style>
+        body {
+            background-color: #050505;
+            color: white;
+            font-family: 'Segoe UI', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        /* TELA DE LOGIN */
+        .login-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #0a0a0a;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s ease;
+        }
+
+        .login-box {
+            background: #111;
+            border: 2px solid #b026ff;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 0 20px rgba(176, 38, 255, 0.5);
+            width: 250px;
+        }
+
+        .login-box h2 {
+            margin-top: 0;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+        }
+
+        .login-input {
+            width: 90%;
+            padding: 10px;
+            background: #222;
+            border: 1px solid #444;
+            color: #b026ff;
+            border-radius: 5px;
+            text-align: center;
+            font-size: 16px;
+            outline: none;
+            margin-bottom: 15px;
+        }
+
+        .login-input:focus {
+            border-color: #b026ff;
+            box-shadow: 0 0 5px #b026ff;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 10px;
+            background: #b026ff;
+            border: none;
+            color: black;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 5px;
+            text-transform: uppercase;
+        }
+
+        .login-btn:hover {
+            background: #d055ff;
+        }
+
+        .error-msg {
+            color: red;
+            font-size: 12px;
+            height: 15px;
+            margin-top: 5px;
+        }
+
+        /* PAINEL PRINCIPAL */
+        .container {
+            width: 340px;
+            background: rgba(10, 10, 10, 0.98);
+            border: 2px solid #b026ff; 
+            border-radius: 12px;
+            box-shadow: 0 0 20px rgba(176, 38, 255, 0.4);
+            padding: 20px;
+            position: relative;
+            display: none; /* Escondido até logar */
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 10px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 22px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #fff;
+            text-shadow: 0 0 10px #b026ff;
+        }
+
+        .tabs {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #333;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: #666;
+            cursor: pointer;
+            font-weight: bold;
+            padding: 5px 10px;
+            transition: 0.3s;
+            font-size: 14px;
+        }
+
+        .tab-btn.active {
+            color: #b026ff;
+            border-bottom: 2px solid #b026ff;
+            text-shadow: 0 0 5px #b026ff;
+        }
+
+        .content {
+            display: none;
+            min-height: 150px;
+        }
+
+        .content.active {
+            display: block;
+        }
+
+        /* Estilo dos Toggles */
+        .toggle-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            font-size: 14px;
+            color: #aaa;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 40px;
+            height: 20px;
+        }
+
+        .switch input { opacity: 0; width: 0; height: 0; }
+
+        .slider {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #333;
+            border-radius: 20px;
+            transition: .4s;
+            cursor: pointer;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 14px;
+            width: 14px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            border-radius: 50%;
+            transition: .4s;
+        }
+
+        input:checked + .slider { background-color: #b026ff; box-shadow: 0 0 5px #b026ff;}
+        input:checked + .slider:before { transform: translateX(20px); }
+
+        /* Log Window */
+        .log-window {
+            background: #111;
+            border: 1px solid #444;
+            height: 80px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 11px;
+            padding: 5px;
+            color: #aaa;
+            margin-top: 10px;
+        }
+
+        .log-entry { color: #b026ff; margin-bottom: 2px; }
+
+        /* Botões de Injetar */
+        .inject-btn {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            background: linear-gradient(45deg, #220033, #440066);
+            border: 1px solid #b026ff;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: 0.3s;
+            text-transform: uppercase;
+            font-size: 12px;
+        }
+
+        .inject-btn:hover {
+            background: #b026ff;
+            color: black;
+            box-shadow: 0 0 15px #b026ff;
+        }
+
+        .footer {
+            text-align: center;
+            font-size: 10px;
+            margin-top: 15px;
+            color: #666;
+        }
+        
+        .safe-active {
+            color: #00ff00 !important;
+            text-shadow: 0 0 8px #00ff00 !important;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TELA DE LOGIN -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-box">
+            <h2>Acesso THZFFX</h2>
+            <input type="password" id="passInput" class="login-input" placeholder="Senha..." onkeypress="handleEnter(event)">
+            <button class="login-btn" onclick="checkPass()">Entrar</button>
+            <div class="error-msg" id="errorMsg"></div>
+        </div>
+    </div>
+
+    <!-- PAINEL THZFFX -->
+    <div class="container" id="mainPanel">
+        <div class="header">
+            <h1>THZFFX</h1>
+        </div>
+
+        <!-- Abas -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="openTab('aim')">AIMBOT</button>
+            <button class="tab-btn" onclick="openTab('sec')">SEGURANÇA</button>
+            <button class="tab-btn" onclick="openTab('inj')">INJETOR</button>
+        </div>
+
+        <!-- ABA 1: AIMBOT -->
+        <div id="aim" class="content active">
+            <div class="toggle-row">
+                <span>Melhorar Precisão</span>
+                <label class="switch"><input type="checkbox" onchange="log('Precisão')"><span class="slider"></span></label>
+            </div>
+            <div class="toggle-row">
+                <span>Aimbot Lock</span>
+                <label class="switch"><input type="checkbox" onchange="log('Aimbot Lock')"><span class="slider"></span></label>
+            </div>
+            <div class="toggle-row">
+                <span>60 FPS</span>
+                <label class="switch"><input type="checkbox" onchange="log('FPS Boost')"><span class="slider"></span></label>
+            </div>
+
+            <div class="log-window" id="logWindow">
+                <div class="log-entry">>> THZFFX System Ready.</div>
+            </div>
+        </div>
+
+        <!-- ABA 2: SEGURANÇA -->
+        <div id="sec" class="content">
+            <div class="toggle-row">
+                <span>Anti-Ban</span>
+                <label class="switch"><input type="checkbox" id="antiBan" onchange="checkSecurity()"><span class="slider"></span></label>
+            </div>
+            <div class="toggle-row">
+                <span>Anti-Blacklist</span>
+                <label class="switch"><input type="checkbox" id="antiBlack" onchange="checkSecurity()"><span class="slider"></span></label>
+            </div>
+            <div style="text-align:center; font-size:12px; margin-top:10px;">
+                Status: <span id="statusText" style="color:#ff0000">SAFE MODE [DISABLED]</span>
+            </div>
+        </div>
+
+        <!-- ABA 3: INJETOR -->
+        <div id="inj" class="content">
+            <p style="font-size:12px; text-align:center; color:#ccc;">Selecione o jogo:</p>
+            
+            <button class="inject-btn" onclick="inject('freefire://')">
+                INJETAR NO FF NORMAL
+            </button>
+            
+            <button class="inject-btn" onclick="inject('freefiremax://')" style="margin-top:5px; border-color: #ffcc00; background: linear-gradient(45deg, #332200, #664400);">
+                INJETAR NO FF MAX
+            </button>
+        </div>
+
+        <div class="footer">developed by Thzffx</div>
+    </div>
+
+<script>
+    // Lógica de Login
+    function checkPass() {
+        const input = document.getElementById('passInput').value;
+        const error = document.getElementById('errorMsg');
+        const screen = document.getElementById('loginScreen');
+        const panel = document.getElementById('mainPanel');
+
+        if(input === "th6383") {
+            error.style.color = "#00ff00";
+            error.innerText = "ACESSO CONCEDIDO";
+            setTimeout(() => {
+                screen.style.opacity = "0";
+                setTimeout(() => {
+                    screen.style.display = "none";
+                    panel.style.display = "block";
+                    // Pequeno fade in no painel
+                    panel.style.opacity = "0";
+                    panel.style.transition = "opacity 0.5s";
+                    setTimeout(() => panel.style.opacity = "1", 50);
+                }, 500);
+            }, 500);
+        } else {
+            error.style.color = "red";
+            error.innerText = "SENHA INCORRETA";
+            document.getElementById('passInput').value = "";
+            document.getElementById('passInput').focus();
+        }
+    }
+
+    function handleEnter(e) {
+        if(e.key === "Enter") checkPass();
+    }
+
+    // Funções do Painel
+    function openTab(tabName) {
+        document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(tabName).classList.add('active');
+        event.target.classList.add('active');
+    }
+
+    function log(action) {
+        const win = document.getElementById('logWindow');
+        const now = new Date();
+        const time = now.getHours() + ":" + now.getMinutes() + ":" + now.getSeconds();
+        const div = document.createElement('div');
+        div.className = 'log-entry';
+        div.innerText = `${time} ${action.toUpperCase()} [OK]`;
+        win.prepend(div);
+    }
+
+    // FUNÇÃO DE INJEÇÃO SEM MENSAGEM
+    function inject(protocol) {
+        // Apenas abre o protocolo sem alertar nada
+        window.location.href = protocol;
+    }
+
+    function checkSecurity() {
+        const ban = document.getElementById('antiBan').checked;
+        const black = document.getElementById('antiBlack').checked;
+        const statusText = document.getElementById('statusText');
+
+        if (ban && black) {
+            statusText.innerText = "SAFE MODE [ACTIVE]";
+            statusText.style.color = "#00ff00";
+            statusText.style.textShadow = "0 0 8px #00ff00";
+            log("Safe Mode Activated");
+        } else {
+            statusText.innerText = "SAFE MODE [DISABLED]";
+            statusText.style.color = "#ff0000";
+            statusText.style.textShadow = "none";
+        }
+    }
+</script>
+
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("service-worker.js")
+        .then(() => console.log("Service Worker registrado com sucesso!"))
+        .catch((error) => console.error("Erro ao registrar Service Worker:", error));
+    }
+  </script>
+</body>
+</html>
